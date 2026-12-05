@@ -1,0 +1,32 @@
+# Compiled C++ binaries & build artifacts
+*.exe
+*.out
+*.o
+*.obj
+*.pdb
+*.ilk
+build/
+
+# Python cache & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# Large generated datasets (>50 MB rule — keep generator scripts & small samples)
+data_scripts/dataset_*.csv
+data_scripts/urls_10k.csv
+data_scripts/urls_25k.csv
+data_scripts/urls_50k.csv
+data_scripts/urls_100k.csv
+data_scripts/queries_*.csv
+!data_scripts/sample_urls.csv
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
