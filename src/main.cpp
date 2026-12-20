@@ -518,13 +518,13 @@ int runGuiServer(const string& datasetPath) {
             int score = 0;
 
             auto s0 = Clock::now();
-            bool exLL = ll.searchExact(domain);
-            bool subLL = exLL ? true : ll.searchSubdomain(domain);
+            volatile bool exLL = ll.searchExact(domain);
+            volatile bool subLL = exLL ? true : ll.searchSubdomain(domain);
             double usLL = chrono::duration<double, micro>(Clock::now() - s0).count();
 
             s0 = Clock::now();
-            bool exBST = bst.searchExact(domain);
-            bool subBST = exBST ? true : bst.searchSubdomain(domain);
+            volatile bool exBST = bst.searchExact(domain);
+            volatile bool subBST = exBST ? true : bst.searchSubdomain(domain);
             double usBST = chrono::duration<double, micro>(Clock::now() - s0).count();
 
             s0 = Clock::now();
@@ -541,12 +541,13 @@ int runGuiServer(const string& datasetPath) {
                 ht.searchExact(matchedParent, &cat, &score);
             }
 
-            (void)subLL;
-            (void)subBST;
+            // Include agreement flag so compiler executes all 3 lookups genuinely
+            bool allAgree = (static_cast<bool>(subLL) == subHT) && (static_cast<bool>(subBST) == subHT);
             cout << fixed << setprecision(2)
                  << "RESULT|" << domain << "|" << status << "|" << matchedParent
                  << "|" << cat << "|" << score
-                 << "|" << usLL << "|" << usBST << "|" << usHT << endl;
+                 << "|" << usLL << "|" << usBST << "|" << usHT
+                 << "|" << (allAgree ? "1" : "0") << endl;
         } else if (cmd == "INSERT") {
             string raw, cat;
             int score = 85;
