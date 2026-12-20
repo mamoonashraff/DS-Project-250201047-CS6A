@@ -1,42 +1,44 @@
 #pragma once
 
-#include <cstddef>
 #include <string>
+using namespace std;
 
-// ============================================================================
-// DS 2 (Intermediate): Binary Search Tree (BST) — From-Scratch Implementation
-// Project: PhishGuard (209111 - Data Structures, Fall 2026)
+// DS 2 (Intermediate): Binary Search Tree (BST)
 // Complexity:
 //   - insert()          : O(log N) avg | O(N) worst (skewed sorted input)
 //   - searchExact()     : O(log N) avg | O(N) worst
 //   - searchSubdomain() : O(d * log N) avg (d = number of domain labels)
 //   - remove()          : O(log N) avg | O(N) worst (3-case deletion)
 //   - Space             : O(N)
-// ============================================================================
 
 struct BSTNode {
-    std::string domain;     // Malicious domain (key for BST ordering)
-    std::string category;   // Threat category
-    int threatScore;        // Risk score (65 - 100)
-    BSTNode* left;          // Alphabetically smaller domains (< domain)
-    BSTNode* right;         // Alphabetically larger domains  (> domain)
+    string domain;      // Malicious domain (key for BST ordering)
+    string category;    // Threat category
+    int threatScore;    // Risk score (65 - 100)
+    BSTNode* left;      // Alphabetically smaller domains (< domain)
+    BSTNode* right;     // Alphabetically larger domains  (> domain)
 
-    BSTNode(const std::string& d, const std::string& cat, int score)
-        : domain(d), category(cat), threatScore(score), left(nullptr), right(nullptr) {}
+    BSTNode(string d, string cat, int score) {
+        domain = d;
+        category = cat;
+        threatScore = score;
+        left = nullptr;
+        right = nullptr;
+    }
 };
 
 class BinarySearchTree {
 private:
-    BSTNode* root;          // Root of the BST (nullptr when empty)
-    std::size_t count;      // Total number of stored malicious domains
-    std::size_t bytesUsed;  // Running estimate of heap memory used (bytes)
+    BSTNode* root;      // Root of the BST (nullptr when empty)
+    size_t count;       // Total number of stored malicious domains
+    size_t bytesUsed;   // Running estimate of heap memory used (bytes)
 
-    static std::size_t nodeMemory(const BSTNode* node) {
+    size_t nodeMemory(const BSTNode* node) const {
         return sizeof(BSTNode) + node->domain.capacity() + node->category.capacity();
     }
 
     // Post-order recursive helper for safe memory cleanup (Left -> Right -> Node)
-    static void clearNode(BSTNode* node) {
+    void clearNode(BSTNode* node) {
         if (node == nullptr) return;
         clearNode(node->left);
         clearNode(node->right);
@@ -44,7 +46,7 @@ private:
     }
 
     // Recursive helper to compute maximum tree height (empty = 0, single node = 1)
-    static int heightNode(const BSTNode* node) {
+    int heightNode(const BSTNode* node) const {
         if (node == nullptr) return 0;
         int leftH = heightNode(node->left);
         int rightH = heightNode(node->right);
@@ -52,24 +54,21 @@ private:
     }
 
 public:
-    BinarySearchTree() : root(nullptr), count(0), bytesUsed(0) {}
+    BinarySearchTree() {
+        root = nullptr;
+        count = 0;
+        bytesUsed = 0;
+    }
 
     ~BinarySearchTree() {
         clear();
     }
 
-    // Disable copy constructor & copy assignment (prevents accidental double-free)
-    BinarySearchTree(const BinarySearchTree&) = delete;
-    BinarySearchTree& operator=(const BinarySearchTree&) = delete;
-
-    // ------------------------------------------------------------------------
-    // 1. INSERT domain (Iterative — prevents stack overflow on large datasets)
-    //    Average: O(log N) | Worst: O(N)
-    // ------------------------------------------------------------------------
-    bool insert(const std::string& domain, const std::string& category = "phishing", int threatScore = 80) {
+    // 1. INSERT domain (Iterative — avoids stack overflow on large datasets)
+    bool insert(const string& domain, const string& category = "phishing", int threatScore = 80) {
         if (root == nullptr) {
             root = new BSTNode(domain, category, threatScore);
-            ++count;
+            count++;
             bytesUsed += nodeMemory(root);
             return true;
         }
@@ -79,7 +78,7 @@ public:
             if (domain < curr->domain) {
                 if (curr->left == nullptr) {
                     curr->left = new BSTNode(domain, category, threatScore);
-                    ++count;
+                    count++;
                     bytesUsed += nodeMemory(curr->left);
                     return true;
                 }
@@ -87,28 +86,24 @@ public:
             } else if (domain > curr->domain) {
                 if (curr->right == nullptr) {
                     curr->right = new BSTNode(domain, category, threatScore);
-                    ++count;
+                    count++;
                     bytesUsed += nodeMemory(curr->right);
                     return true;
                 }
                 curr = curr->right;
             } else {
-                // Duplicate domain already exists
-                return false;
+                return false; // Duplicate domain already exists
             }
         }
     }
 
-    // ------------------------------------------------------------------------
     // 2. SEARCH EXACT domain (Iterative)
-    //    Average: O(log N) | Worst: O(N)
-    // ------------------------------------------------------------------------
-    bool searchExact(const std::string& target, std::string* outCategory = nullptr, int* outScore = nullptr) const {
+    bool searchExact(const string& target, string* outCategory = nullptr, int* outScore = nullptr) const {
         BSTNode* curr = root;
         while (curr != nullptr) {
             if (target == curr->domain) {
-                if (outCategory) *outCategory = curr->category;
-                if (outScore) *outScore = curr->threatScore;
+                if (outCategory != nullptr) *outCategory = curr->category;
+                if (outScore != nullptr) *outScore = curr->threatScore;
                 return true;
             } else if (target < curr->domain) {
                 curr = curr->left;
@@ -119,21 +114,18 @@ public:
         return false;
     }
 
-    // ------------------------------------------------------------------------
     // 3. SEARCH SUBDOMAIN (Dot-Splitting Parent Check) — O(d * log N)
-    //    Checks query, then strips leftmost label after each '.'
     //    Example: "otp.secure.paypal.info" -> "secure.paypal.info" -> "paypal.info"
-    // ------------------------------------------------------------------------
-    bool searchSubdomain(const std::string& query, std::string* outMatchedDomain = nullptr) const {
-        std::size_t start = 0;
+    bool searchSubdomain(const string& query, string* outMatchedDomain = nullptr) const {
+        size_t start = 0;
         while (true) {
-            std::string candidate = query.substr(start);
+            string candidate = query.substr(start);
             if (searchExact(candidate)) {
-                if (outMatchedDomain) *outMatchedDomain = candidate;
+                if (outMatchedDomain != nullptr) *outMatchedDomain = candidate;
                 return true;
             }
-            std::size_t dotPos = query.find('.', start);
-            if (dotPos == std::string::npos || dotPos + 1 >= query.size()) {
+            size_t dotPos = query.find('.', start);
+            if (dotPos == string::npos || dotPos + 1 >= query.size()) {
                 break;
             }
             start = dotPos + 1;
@@ -141,14 +133,11 @@ public:
         return false;
     }
 
-    // ------------------------------------------------------------------------
     // 4. REMOVE domain (Standard 3-Case BST Deletion)
-    //    Case 1: 0 children (leaf)       -> unlink & delete
-    //    Case 2: 1 child                 -> promote single child & delete
-    //    Case 3: 2 children              -> replace with Inorder Successor
-    //                                       (smallest node in right subtree)
-    // ------------------------------------------------------------------------
-    bool remove(const std::string& target) {
+    //    Case 1: 0 children (leaf)  -> unlink & delete
+    //    Case 2: 1 child            -> promote child & delete
+    //    Case 3: 2 children         -> copy Inorder Successor & delete successor
+    bool remove(const string& target) {
         BSTNode* parent = nullptr;
         BSTNode* curr = root;
 
@@ -175,7 +164,7 @@ public:
                 succ = succ->left;
             }
 
-            // Copy successor data into curr (update byte count accurately)
+            // Copy successor data into curr and update byte count
             bytesUsed -= nodeMemory(curr);
             curr->domain = succ->domain;
             curr->category = succ->category;
@@ -191,7 +180,7 @@ public:
         BSTNode* child = (curr->left != nullptr) ? curr->left : curr->right;
 
         if (parent == nullptr) {
-            root = child;              // Deleting root node
+            root = child;
         } else if (parent->left == curr) {
             parent->left = child;
         } else {
@@ -200,13 +189,11 @@ public:
 
         bytesUsed -= nodeMemory(curr);
         delete curr;
-        --count;
+        count--;
         return true;
     }
 
-    // ------------------------------------------------------------------------
     // 5. CLEAR all nodes safely (Post-Order) — O(N)
-    // ------------------------------------------------------------------------
     void clear() {
         clearNode(root);
         root = nullptr;
@@ -214,9 +201,8 @@ public:
         bytesUsed = 0;
     }
 
-    // Utility metrics (includes BST Height for Column J evaluation)
     int height() const { return heightNode(root); }
-    std::size_t size() const { return count; }
-    std::size_t memoryBytes() const { return sizeof(BinarySearchTree) + bytesUsed; }
-    double memoryMB() const { return static_cast<double>(memoryBytes()) / (1024.0 * 1024.0); }
+    size_t size() const { return count; }
+    size_t memoryBytes() const { return sizeof(BinarySearchTree) + bytesUsed; }
+    double memoryMB() const { return (double)memoryBytes() / (1024.0 * 1024.0); }
 };

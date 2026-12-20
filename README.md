@@ -1,20 +1,18 @@
 # PhishGuard: Large-Scale Malicious URL & Phishing Domain Detection Engine
 
-> **Course:** 209111 – Data Structures (Fall 2026)  
-> **Institution:** Institute of Space Technology (IST), Department of Computing  
 > **Student:** Mamoon Ashraf (`250201047`) — Section `CS6A`  
 > **Instructor:** Hashim Ayub
 
 ---
 
 ## 1. Problem Statement & Dataset Scale
-**PhishGuard** is a high-throughput malicious URL and phishing domain detection engine designed to empirically compare three distinct, from-scratch C++ data structures under identical workloads across **100,000+ malicious and benign URL/domain records** (`N = 10k, 25k, 50k, 100k`).
+**PhishGuard** is a malicious URL and phishing domain detection engine designed to empirically compare three distinct, from-scratch C++ data structures under identical workloads across **100,000+ malicious and benign URL/domain records** (`N = 10k, 25k, 50k, 100k`).
 
 The engine evaluates:
-- **Exact URL Lookup** (detecting known phishing URLs)
-- **Subdomain / Prefix Threat Matching** (detecting malicious domain trees such as `*.fake-bank.com`)
+- **Exact URL / Domain Lookup** (detecting known phishing domains)
+- **Subdomain Match** (detecting subdomains of blacklisted parent domains such as `*.fake-bank.com`)
 - **Insertion & Deletion Throughput**
-- **Memory Footprint (Peak RAM in MB), Hash Collisions, and Bloom Filter False-Positive Rate**
+- **Memory Footprint (Peak RAM in MB), Hash Collisions, and BST Height**
 
 ---
 
@@ -22,8 +20,8 @@ The engine evaluates:
 | Tier | Data Structure | Target Role | Expected Lookup Complexity |
 | :--- | :--- | :--- | :--- |
 | **DS 1 (Baseline)** | Singly Linked List | Linear scan baseline | `O(N)` |
-| **DS 2 (Intermediate)** | Reversed-Domain Trie (Prefix Tree) | Exact & subdomain prefix matching | `O(L)` *(L = URL length)* |
-| **DS 3 (Optimized)** | Open-Addressed Hash Table (Linear Probing) + Custom Bloom Filter | Ultra-fast exact filtering with low RAM overhead | `O(1)` average |
+| **DS 2 (Intermediate)** | Binary Search Tree (BST) | Ordered tree indexing | `O(log N)` avg / `O(N)` worst |
+| **DS 3 (Optimized)** | Chained Hash Table (Separate Chaining) | Constant-time bucket lookup | `O(1)` average |
 
 ---
 
