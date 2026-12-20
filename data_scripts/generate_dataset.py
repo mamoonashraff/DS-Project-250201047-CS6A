@@ -10,7 +10,6 @@ Generates realistic phishing blacklist datasets across multiple scaling sizes:
                      benign negative lookups, dynamic inserts & deletes)
 
 Author: Mamoon Ashraf (250201047, CS6A)
-Course: 209111 - Data Structures (IST, Fall 2026)
 """
 
 import csv
